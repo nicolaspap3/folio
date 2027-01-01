@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  path_filters:
+    # Font files copied from packages, and the list generated with them.
+    - "!public/site-fonts/**"
+    - "!lib/site/fonts.generated.ts"

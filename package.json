@@ -6,21 +6,51 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "fonts": "node scripts/copy-site-fonts.mjs"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.15.3",
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.303.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-logs": "^3.2.0",
     "next": "16.5.3",
+    "parse5": "^8.1.1",
+    "posthog-js": "^1.469.0",
+    "posthog-node": "^6.15.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "tailwindcss": "4.3.3"
   },
   "devDependencies": {
+    "@clerk/eslint-plugin": "0.2.0",
+    "@fontsource-variable/cormorant-garamond": "^6.0.3",
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource-variable/eb-garamond": "^6.0.3",
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource-variable/fraunces": "^6.0.4",
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.3",
+    "@fontsource-variable/inter-tight": "^6.0.3",
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
+    "@fontsource-variable/karla": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.1",
+    "@fontsource-variable/playfair-display": "^6.0.2",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@fontsource-variable/syne": "^6.0.1",
+    "@fontsource/bebas-neue": "^6.0.2",
+    "@fontsource/young-serif": "^6.0.2",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

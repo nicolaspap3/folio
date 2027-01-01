@@ -1,26 +1,84 @@
+/* Clerk's styles sit below our own classes, so lib/clerk-appearance.ts can restyle them. */
+@layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
+/* Classes in there belong to users' sites, and the tests hold some that break CSS on purpose. */
+@source not "../lib/site";
+@import "./theme.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  body {
+    background: var(--color-mint);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.55;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Layered backgrounds that would be unreadable as utility classes. */
+@layer components {
+  .night {
+    position: relative;
+    overflow: hidden;
+    color: var(--color-moonlight);
+    background:
+      radial-gradient(110% 60% at 50% 112%, #8af5a6 0%, #35be64 16%, #11622f 36%, rgba(8, 40, 20, 0) 62%),
+      radial-gradient(50% 50% at 78% 28%, rgba(71, 224, 123, 0.16), transparent 70%),
+      linear-gradient(180deg, var(--color-night) 0%, var(--color-night-soft) 55%, #0a3119 100%);
+  }
+
+  .moon {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 34%, #fff9d6 0%, #eedc86 55%, #b8a24a 100%);
+    box-shadow: 0 0 50px 12px rgba(240, 222, 140, 0.32);
+  }
+
+  .land {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #d7efd9 0%, #a9ddb2 45%, #4eaa68 100%);
+  }
+
+  .land::before {
+    content: "";
+    position: absolute;
+    inset: auto -10% 0 -10%;
+    height: 62%;
+    background:
+      radial-gradient(60% 100% at 30% 100%, #2e8a4e 0 60%, transparent 61%),
+      radial-gradient(55% 90% at 75% 100%, #1e6e3b 0 60%, transparent 61%);
+  }
+
+  .plan-pro {
+    color: #eaf5ec;
+    background:
+      radial-gradient(80% 60% at 90% 0%, #2fa25a 0%, transparent 60%),
+      linear-gradient(180deg, #14532c, #0b3a1e);
+    box-shadow:
+      0 0 0 1px rgba(214, 247, 107, 0.18) inset,
+      0 40px 70px -30px rgba(11, 58, 30, 0.75);
+  }
 }

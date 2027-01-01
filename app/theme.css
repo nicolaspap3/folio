@@ -1,0 +1,32 @@
+/*
+ * Folio's own look: the one place for the app's colors and fonts. The landing
+ * page, the editor and every other app screen use these names, as Tailwind
+ * classes (`bg-lime`, `font-serif`) or as variables (`var(--color-lime)`).
+ * Values come from docs/prototype. Themes of users' sites are separate.
+ *
+ * `static` keeps every variable in the output, even if no class uses it.
+ */
+@theme static {
+  /* Loaded in app/fonts.ts */
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+
+  /* Accents */
+  --color-glow: #47e07b;
+  --color-lime: #d6f76b;
+  --color-green: #1d7a42;
+
+  /* Light surfaces */
+  --color-mint: #f3f7f2;
+  --color-leaf: #e5f3e8;
+  --color-line: #dce6db;
+  --color-ink: #0b1a12;
+  --color-ink-soft: #334a3c;
+  --color-muted: #66776c;
+
+  /* Dark surfaces */
+  --color-night: #020a05;
+  --color-night-soft: #05140b;
+  --color-moonlight: #e8f4ea;
+  --color-dew: #d9f8c5;
+}
