@@ -27,6 +27,25 @@ export type SiteFunction =
 /** What the user ran into, or wanted, when the upgrade dialog or checkout opened. */
 export type UpgradeReason = "ai_edits" | "ai_builds" | "badge" | "stats";
 
+/** What someone changed by hand in the editor. */
+export type HandEditKind =
+  | "text"
+  | "bold"
+  | "italic"
+  | "align"
+  | "link"
+  | "element_hide"
+  | "element_show"
+  | "accent"
+  | "fonts"
+  | "corners"
+  | "mode"
+  | "section_move"
+  | "section_duplicate"
+  | "section_hide"
+  | "section_show"
+  | "section_delete";
+
 type NoProperties = Record<string, never>;
 
 export type AnalyticsEvents = {
@@ -52,6 +71,14 @@ export type AnalyticsEvents = {
   /** A site is published. */
   site_published: {
     publish_type: "first" | "update";
+  };
+  /**
+   * A change by hand is applied. Sent once per finished change: when typing
+   * ends, not on each keystroke. Undo isn't a change.
+   */
+  hand_edit_applied: {
+    edit_kind: HandEditKind;
+    function_used: SiteFunction;
   };
   /** An AI edit changes the site. */
   ai_edit_applied: {

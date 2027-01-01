@@ -29,4 +29,11 @@
   --color-night-soft: #05140b;
   --color-moonlight: #e8f4ea;
   --color-dew: #d9f8c5;
+
+  /* The editor */
+  --color-editor: #05110a;
+  --color-panel: #0a1d11;
+  --color-panel-raised: #0e2617;
+  --color-pale: #e7f3e9;
+  --color-pale-muted: #8ca393;
 }

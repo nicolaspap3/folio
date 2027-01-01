@@ -4,6 +4,7 @@ import { attacks } from "./attacks";
 import { isSafeClass } from "./classes";
 import { attributeValues, cleanHtml, cleanImageUrl, cleanUrl } from "./clean";
 import { siteCss } from "./css";
+import { applyEdit, type SiteEdit } from "./edits";
 import {
   createSite,
   deleteSection,
@@ -11,6 +12,7 @@ import {
   insertSection,
   moveSection,
   replaceSection,
+  restoreSite,
   setPageInfo,
   setTheme,
   toggleSection,
@@ -403,6 +405,62 @@ describe("changing a site", () => {
     for (let n = 0; n < 40; n++) site = must(insertSection(site, { name: "A", html: "<p>x</p>" }));
     expect(insertSection(site, { name: "A", html: "<p>x</p>" }).ok).toBe(false);
     expect(duplicateSection(site, { sectionId: "a" }).ok).toBe(false);
+  });
+});
+
+describe("a site that comes back from a browser", () => {
+  /** The sample, with one thing about it changed. */
+  const tampered = (change: (site: Record<string, never> & { sections: Record<string, unknown>[] }) => void) => {
+    const copy = JSON.parse(JSON.stringify(createSampleSite()));
+    change(copy);
+    return restoreSite(copy);
+  };
+
+  it("is the same site when nobody touched it", () => {
+    const site = must(toggleSection(createSampleSite(), { sectionId: "about" }));
+    expect(must(restoreSite(JSON.parse(JSON.stringify(site))))).toEqual(site);
+  });
+
+  it("is cleaned again", () => {
+    for (const html of Object.values(attacks)) {
+      const result = tampered((site) => (site.sections[0].html = `<p>x</p>${html}`));
+      if (result.ok) expect(problemsIn(result.site.sections[0].html)).toEqual([]);
+    }
+  });
+
+  it("never shares element ids between sections", () => {
+    const site = must(tampered(({ sections }) => (sections[1].html = sections[0].html)));
+    const ids = site.sections.flatMap((section) => attributeValues(section.html, "data-id"));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("is refused when it isn't a site", () => {
+    const results = [
+      ...[null, 5, "x", [], {}, { theme: {}, page: {}, sections: {} }].map(restoreSite),
+      tampered(({ sections }) => (sections[0].id = '"><script>')),
+      tampered(({ sections }) => (sections[0].id = sections[1].id)),
+      tampered(({ sections }) => (sections[0].html = 5)),
+      tampered(({ sections }) => sections.splice(0, 1, null as never)),
+      tampered((site) => Object.assign(site.theme, { accent: "red;}" })),
+    ];
+    for (const result of results) expect(errorOf(result)).toBeTruthy();
+  });
+
+  it("only runs the functions the editor may use", () => {
+    const site = createSampleSite();
+    const ok = applyEdit(site, { use: "setTheme", input: { mode: "dark" } });
+    expect(must(ok).theme.mode).toBe("dark");
+    for (const bad of [
+      null,
+      {},
+      { use: "constructor", input: {} },
+      { use: "toString", input: {} },
+      { use: "setTheme" },
+      { use: "setTheme", input: null },
+      { use: "moveSection", input: { sectionId: "work", index: "1" } },
+    ]) {
+      expect(errorOf(applyEdit(site, bad as unknown as SiteEdit))).toBeTruthy();
+    }
   });
 });
 

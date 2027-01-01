@@ -107,6 +107,7 @@ All events are typed in `lib/analytics/events.ts`. Signed-in users are identifie
 | `site_generated` | An AI build finishes | model, template, sections, duration |
 | `site_edited` | The first change after a build, once per site | by hand or AI |
 | `site_published` | A site is published | first time or update |
+| `hand_edit_applied` | A change by hand is applied, once per finished change | kind of edit, function used |
 | `ai_edit_applied` | An AI edit changes the site | functions used, edits left |
 | `paywall_shown` | The upgrade dialog opens | reason |
 | `checkout_started` | Checkout opens | reason |

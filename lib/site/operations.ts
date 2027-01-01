@@ -188,3 +188,36 @@ export function createSite(input: {
   }
   return result.ok ? done(result.site, removed) : result;
 }
+
+/**
+ * Takes back a site that left the server, such as one kept in the browser.
+ * Nothing in it is trusted: it's checked and cleaned like new, but sections
+ * and elements keep their ids.
+ */
+export function restoreSite(value: unknown): Result {
+  const broken = () => fail("This site can't be read. Reload the page to start again.");
+  const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+  if (!isObject(value) || !isObject(value.theme) || !isObject(value.page)) return broken();
+  if (!Array.isArray(value.sections) || value.sections.length > maxSections) return broken();
+
+  const start = createSite({
+    theme: value.theme as Partial<Theme>,
+    page: value.page as PageInfo,
+  });
+  if (!start.ok) return start;
+
+  const sections: Section[] = [];
+  const ids = new Set<string>();
+  for (const given of value.sections as unknown[]) {
+    if (!isObject(given)) return broken();
+    const { id, hidden } = given;
+    if (typeof id !== "string" || id.length > 50 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) return broken();
+    if (sections.some((section) => section.id === id)) return broken();
+    const cleaned = cleanHtml(given.html, ids);
+    if (!cleaned.ok) return fail(cleaned.error);
+    attributeValues(cleaned.html, "data-id").forEach((elementId) => ids.add(elementId));
+    const name = plainText(given.name).slice(0, maxName).trim() || "Section";
+    sections.push({ id, name, html: cleaned.html, hidden: hidden === true });
+  }
+  return done({ ...start.site, sections });
+}

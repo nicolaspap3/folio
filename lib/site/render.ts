@@ -16,8 +16,8 @@ function fontStack(font: FontName): string {
   return serifs.includes(font) ? `"${font}", Georgia, serif` : `"${font}", system-ui, sans-serif`;
 }
 
-/** The part of the CSS that a theme change replaces. */
-export function themeCss(theme: Theme, origin: string): string {
+/** The theme's colors, fonts and corners, as the variables that classes use. */
+function themeVariables(theme: Theme): string {
   const { display, body } = fontPairs[theme.fonts];
   const variables = Object.entries(themeColors(theme)).map(([name, color]) => `--site-${name}:${color}`);
   variables.push(
@@ -26,15 +26,49 @@ export function themeCss(theme: Theme, origin: string): string {
     `--site-corners:${corners[theme.corners]}`,
     `color-scheme:${theme.mode}`,
   );
-  // Browsers only download the files whose characters are on the page.
-  const faces = [...new Set([display, body])].flatMap((font) =>
-    fontFaces[font].map(
-      ({ file, style, weight, range }) =>
-        `@font-face{font-family:"${font}";font-style:${style};font-weight:${weight};font-display:swap;` +
-        `src:url("${origin}/site-fonts/${file}") format("woff2");unicode-range:${range}}`,
-    ),
+  return `:root{${variables.join(";")}}`;
+}
+
+/** Browsers only download the files whose characters are on the page. */
+function fontFaceCss(font: FontName, origin: string, family: string = font): string[] {
+  return fontFaces[font].map(
+    ({ file, style, weight, range }) =>
+      `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;` +
+      `src:url("${origin}/site-fonts/${file}") format("woff2");unicode-range:${range}}`,
   );
-  return `:root{${variables.join(";")}}\n${faces.join("\n")}`;
+}
+
+/** Headline fonts under names like `Preview Syne`, for showing font pairs inside Folio itself. */
+export function previewFontsCss(origin: string): string {
+  const fonts = new Set<FontName>(Object.values(fontPairs).map((pair) => pair.display));
+  return [...fonts]
+    .flatMap((font) => fontFaceCss(font, origin, `Preview ${font}`))
+    .filter((face) => face.includes("font-style:normal"))
+    .join("\n");
+}
+
+/** What a page is made of. Kept apart so the editor only swaps what a change touched. */
+export type SiteParts = {
+  /** Font files. Setting these again makes text flash, even when nothing changed. */
+  fonts: string;
+  variables: string;
+  classes: string;
+  /** The visible sections, for inside <main>. */
+  body: string;
+};
+
+/** `origin` is where our fonts are served from. */
+export async function renderParts(site: Site, origin: string): Promise<SiteParts> {
+  const { display, body } = fontPairs[site.theme.fonts];
+  const sections = site.sections
+    .filter((section) => !section.hidden)
+    .map((section) => `<div id="${escapeHtml(section.id)}">${section.html}</div>`);
+  return {
+    fonts: [...new Set<FontName>([display, body])].flatMap((font) => fontFaceCss(font, origin)).join("\n"),
+    variables: themeVariables(site.theme),
+    classes: await siteCss(site),
+    body: sections.join("\n"),
+  };
 }
 
 export type RenderedSite = {
@@ -52,7 +86,8 @@ export type RenderedSite = {
 export async function renderSite(site: Site, options: { origin: string }): Promise<RenderedSite> {
   const { origin } = new URL(options.origin);
   // Browsers turn \r\n into \n before they check the hash.
-  const css = `${themeCss(site.theme, origin)}\n${await siteCss(site)}`.replace(/\r\n?/g, "\n");
+  const parts = await renderParts(site, origin);
+  const css = `${parts.variables}\n${parts.fonts}\n${parts.classes}`.replace(/\r\n?/g, "\n");
   const host = imagesHost();
 
   // If something unsafe ever got past the filter, the browser still refuses to run or load it.
@@ -88,10 +123,6 @@ export async function renderSite(site: Site, options: { origin: string }): Promi
   }
   head.push(`<style>${css}</style>`);
 
-  const sections = site.sections
-    .filter((section) => !section.hidden)
-    .map((section) => `<div id="${escapeHtml(section.id)}">${section.html}</div>`);
-
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -99,7 +130,7 @@ ${head.join("\n")}
 </head>
 <body class="${bodyClasses}">
 <main>
-${sections.join("\n")}
+${parts.body}
 </main>
 </body>
 </html>

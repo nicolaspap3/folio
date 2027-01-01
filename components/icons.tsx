@@ -72,6 +72,40 @@ const outlined = {
   send: <path d="M12 19V5M5 12l7-7 7 7" strokeWidth="2.4" />,
   check: <path d="M6 12.75l3.75 3.75L18 8.25" strokeWidth="3" />,
   chevron: <path d="M6.75 9.75L12 15l5.25-5.25" strokeWidth="2.7" />,
+  desktop: (
+    <>
+      <rect x="2.5" y="4" width="19" height="12.5" rx="2" />
+      <path d="M8 20.5h8M12 16.5v4" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  panel: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="M15 4v16" />
+    </>
+  ),
+  undo: <path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3" />,
+  alignLeft: <path d="M4 6h16M4 12h10M4 18h13" />,
+  alignCenter: <path d="M4 6h16M7 12h10M5.5 18h13" />,
+  alignRight: <path d="M4 6h16M10 12h10M7 18h13" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  hide: (
+    <path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.1A9.9 9.9 0 0112 5c5 0 9 5 10 7a14 14 0 01-3 3.9M6.6 6.6C4.4 8 2.9 10.2 2 12c1 2 5 7 10 7 1.8 0 3.4-.6 4.8-1.4" />
+  ),
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  duplicate: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2.5" />
+      <path d="M16 4.5H6.5a2 2 0 00-2 2V16" />
+    </>
+  ),
   spinner: <path d="M12 3a9 9 0 109 9" strokeWidth="2.4" />,
 } satisfies Record<string, ReactNode>;
 
